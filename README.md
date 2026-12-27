@@ -21,7 +21,42 @@ codesign -d --entitlements - "/Applications/Scroll Flipper.app"
 
 ## Install
 
-You need macOS 14 or later and Apple's command line tools (`xcode-select --install`). There is no prebuilt download; you build it from source:
+You need macOS 14 or later, on an Apple silicon or Intel Mac.
+
+1. Download `Scroll-Flipper-<version>.dmg` from the [Releases page](https://github.com/DaveenJay/scroll-flipper/releases).
+2. Open it and drag **Scroll Flipper** onto **Applications**.
+3. Open Scroll Flipper from Applications. It has no Dock icon; it lives in the menu bar.
+
+The app is signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings. You can check the download against the `.sha256` file next to it:
+
+```sh
+shasum -a 256 ~/Downloads/Scroll-Flipper-*.dmg
+```
+
+Quit any other scroll-reversing app first, or the two will cancel out.
+
+## Allow the permission
+
+macOS only lets an app change scroll events if you allow it under **Accessibility**. Scroll Flipper doesn't need Input Monitoring or anything else.
+
+1. The first time it opens, Scroll Flipper explains what it needs. Click **Continue**.
+2. macOS then asks for itself. Click **Open System Settings**.
+3. In **Privacy & Security → Accessibility**, turn on **Scroll Flipper**. If it isn't listed, click **+** and choose it from Applications.
+4. Within a few seconds the menu bar icon turns into a filled mouse. That means it's working.
+
+If you chose **Not Now**, the menu bar shows a warning triangle. Click it and choose **Allow in Accessibility Settings…** to pick up where you left off.
+
+## Use
+
+Click the mouse icon in the menu bar:
+
+- **Reverse Mouse Wheel** turns reversing on or off. The icon is an outline when it's off.
+- **Start at Login** opens Scroll Flipper when you log in. If macOS asks, approve it in System Settings → General → Login Items.
+- **Quit Scroll Flipper** stops it. Your mouse wheel goes back to the macOS setting.
+
+## Build from source
+
+You need Apple's command line tools (`xcode-select --install`):
 
 ```sh
 git clone https://github.com/DaveenJay/scroll-flipper.git
@@ -31,15 +66,9 @@ ditto "build/Scroll Flipper.app" "/Applications/Scroll Flipper.app"
 open "/Applications/Scroll Flipper.app"
 ```
 
-Then:
-
-1. Click the warning triangle in the menu bar and choose **Allow in Accessibility Settings…**
-2. Turn on **Scroll Flipper**. If it isn't listed, add it with **+**.
-3. The icon changes to a filled mouse when it is working. Turn on **Start at Login** if you like.
-
-Quit any other scroll-reversing app first, or the two will cancel out.
-
 The build script signs with your Developer ID certificate if you have one. Otherwise it uses an ad hoc signature, and macOS may ask for the permission again after each rebuild.
+
+Maintainers make the release DMG with `./release.sh`, which needs a Developer ID Application certificate and a `notarytool` keychain profile; see the top of the script.
 
 ## Limits
 

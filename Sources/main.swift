@@ -56,7 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
         refresh()
-        if enabled && !tap.isRunning { askForPermission() }
+        if enabled && !tap.isRunning {
+            // Let the menu bar icon appear before the alert takes focus.
+            DispatchQueue.main.async { [weak self] in self?.explainPermission() }
+        }
         // Picks up the permission once granted, and recovers if macOS stops the tap.
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
         timer?.tolerance = 1
@@ -70,6 +73,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let button = statusItem.button, button.toolTip != text else { return }
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: text)
         button.toolTip = text
+    }
+
+    /// Says why the permission is needed before macOS shows its own, rather alarming, prompt.
+    private func explainPermission() {
+        guard enabled && !tap.isRunning else { return }
+        let alert = NSAlert()
+        alert.messageText = "Allow Scroll Flipper to reverse your mouse wheel"
+        alert.informativeText = """
+            macOS only lets apps change scroll events if you allow them under \
+            Privacy & Security → Accessibility.
+
+            Scroll Flipper only asks for scroll events. It never sees key presses, clicks or \
+            pointer movement, and it has no internet access.
+
+            Click Continue, then Open System Settings, and turn on Scroll Flipper. \
+            The menu bar icon becomes a filled mouse when it's working.
+            """
+        alert.addButton(withTitle: "Continue")
+        alert.addButton(withTitle: "Not Now")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn { askForPermission() }
     }
 
     private func askForPermission() {
@@ -103,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggle() {
         enabled.toggle()
         refresh()
-        if enabled && !tap.isRunning { askForPermission() }
+        explainPermission()
     }
 
     @objc private func toggleLogin() {
