@@ -67,6 +67,10 @@ RW=build/rw.dmg
 hdiutil create -quiet -volname "Scroll Flipper" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$RW"
 rm -rf "$STAGE"
 MOUNT=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')
+# The disk's own icon (desktop, sidebar): the app icon, flagged as a custom icon. No Finder needed.
+cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
+SetFile -c icnC "$MOUNT/.VolumeIcon.icns"
+SetFile -a C "$MOUNT"
 # Lays out the window to match Art/dmg-background.tiff. Finder may ask once for Automation access.
 if ! osascript <<APPLESCRIPT
 tell application "Finder"
