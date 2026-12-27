@@ -68,7 +68,7 @@ open "/Applications/Scroll Flipper.app"
 
 The build script signs with your Developer ID certificate if you have one. Otherwise it uses an ad hoc signature, and macOS may ask for the permission again after each rebuild.
 
-Maintainers make the release DMG with `./release.sh`, which needs a Developer ID Application certificate and a `notarytool` keychain profile; see the top of the script.
+Maintainers make the release DMG with `./release.sh`, which needs a Developer ID Application certificate and a `notarytool` keychain profile; see the top of the script. The app icon and DMG background are drawn by `swift Art/make-art.swift`; run it again after changing the drawing. The first time `release.sh` runs, macOS asks to let your terminal control Finder, which lays out the DMG window.
 
 ## Limits
 
