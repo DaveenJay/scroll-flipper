@@ -1,62 +1,81 @@
-# Scroll Flipper
+<p align="center">
+  <img src="Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" height="128" alt="Scroll Flipper icon">
+</p>
 
-A tiny macOS menu bar app that reverses your mouse wheel and leaves your trackpad alone.
+<h1 align="center">Scroll Flipper</h1>
 
-macOS uses one "natural scrolling" setting for both. Scroll Flipper lets you keep natural scrolling on the trackpad and have a traditional mouse wheel.
+<p align="center">
+  <b>Your mouse wheel scrolls the classic way. Your trackpad stays natural.</b><br>
+  A tiny, free menu bar app for macOS.
+</p>
 
-## Privacy and security
+<p align="center">
+  <a href="https://github.com/DaveenJay/scroll-flipper/releases/latest"><b>⬇︎ Download Scroll Flipper</b></a>
+  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Apple silicon and Intel
+</p>
 
-- **No internet access.** The app runs in Apple's App Sandbox without any network permission, so macOS blocks its connections.
-- **Scroll events only.** It never asks macOS for key presses, clicks or pointer movement.
-- **Nothing collected.** No analytics, logging or updater. It saves one setting: whether reversing is on.
-- **No dependencies.** Only Apple's frameworks, in two short source files.
+---
 
-macOS requires the Accessibility permission to change scroll events. That permission is broader than what the app uses, so you are welcome to read the code first: [`Reverse.swift`](Sources/Reverse.swift) flips the scrolling and [`main.swift`](Sources/main.swift) does the rest.
-
-You can check the built app's permissions yourself. The only entry should be `com.apple.security.app-sandbox`:
-
-```sh
-codesign -d --entitlements - "/Applications/Scroll Flipper.app"
-```
+Mac has one "natural scrolling" setting for both the trackpad and the mouse, so one of them always feels backwards. Scroll Flipper flips only the mouse wheel. Keep natural scrolling turned on, and both will feel right.
 
 ## Install
 
-You need macOS 14 or later, on an Apple silicon or Intel Mac.
+1. **Download** the `.dmg` file from the [latest release](https://github.com/DaveenJay/scroll-flipper/releases/latest).
+2. **Open it** and drag **Scroll Flipper** onto the **Applications** folder.
+3. **Open Scroll Flipper** from your Applications folder.
 
-1. Download `Scroll-Flipper-<version>.dmg` from the [Releases page](https://github.com/DaveenJay/scroll-flipper/releases).
-2. Open it and drag **Scroll Flipper** onto **Applications**.
-3. Open Scroll Flipper from Applications. It has no Dock icon; it lives in the menu bar.
+<p align="center">
+  <img src="Art/install.png" width="560" alt="The install window: drag Scroll Flipper to Applications">
+</p>
 
-The app is signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings. You can check the download against the `.sha256` file next to it:
+Scroll Flipper is signed and checked by Apple, so it opens like any other app. It doesn't appear in the Dock. Look for its mouse icon in the menu bar at the top of your screen.
 
-```sh
-shasum -a 256 ~/Downloads/Scroll-Flipper-*.dmg
-```
+## Turn it on
 
-Quit any other scroll-reversing app first, or the two will cancel out.
+The first time it opens, Scroll Flipper asks for one permission. macOS needs you to allow it before any app can change how scrolling works.
 
-## Allow the permission
+1. Click **Continue**, then **Open System Settings**.
+2. Turn on **Scroll Flipper** in the list.
+3. That's it. The menu bar icon becomes a filled mouse, and your wheel scrolls the classic way.
 
-macOS only lets an app change scroll events if you allow it under **Accessibility**. Scroll Flipper doesn't need Input Monitoring or anything else.
+Skipped it? Click the ⚠︎ icon in the menu bar and choose **Allow in Accessibility Settings…**
 
-1. The first time it opens, Scroll Flipper explains what it needs. Click **Continue**.
-2. macOS then asks for itself. Click **Open System Settings**.
-3. In **Privacy & Security → Accessibility**, turn on **Scroll Flipper**. If it isn't listed, click **+** and choose it from Applications.
-4. Within a few seconds the menu bar icon turns into a filled mouse. That means it's working.
-
-If you chose **Not Now**, the menu bar shows a warning triangle. Click it and choose **Allow in Accessibility Settings…** to pick up where you left off.
-
-## Use
+## Use it
 
 Click the mouse icon in the menu bar:
 
-- **Reverse Mouse Wheel** turns reversing on or off. The icon is an outline when it's off.
-- **Start at Login** opens Scroll Flipper when you log in. If macOS asks, approve it in System Settings → General → Login Items.
-- **Quit Scroll Flipper** stops it. Your mouse wheel goes back to the macOS setting.
+- **Reverse Mouse Wheel**: turn flipping on or off.
+- **Start at Login**: open Scroll Flipper automatically when you start your Mac.
+- **Quit Scroll Flipper**: stop it. Your mouse goes back to normal.
 
-## Build from source
+## Good to know
 
-You need Apple's command line tools (`xcode-select --install`):
+- **Using another scroll app?** Quit it first, or the two will cancel each other out.
+- **Magic Mouse** scrolls like a trackpad, so Scroll Flipper leaves it alone. The same goes for some mice with smooth-scrolling software.
+- Only up and down scrolling is flipped. Side-to-side stays as it is.
+
+## Private by design
+
+- **No internet.** Scroll Flipper can't go online at all. macOS blocks it.
+- **Scrolling only.** It never sees your typing, clicks or where your pointer is.
+- **Nothing collected.** No tracking, no accounts, no ads. It remembers one thing: whether flipping is on.
+
+The permission macOS asks for is broader than what Scroll Flipper uses, so the code is short and open for anyone to check: [`Reverse.swift`](Sources/Reverse.swift) does the flipping and [`main.swift`](Sources/main.swift) does the rest.
+
+## Uninstall
+
+1. Click the menu bar icon, turn off **Start at Login**, and choose **Quit Scroll Flipper**.
+2. Drag **Scroll Flipper** from Applications to the Trash.
+3. Optional: remove it from System Settings → Privacy & Security → Accessibility.
+
+---
+
+<details>
+<summary><b>For developers</b></summary>
+
+### Build from source
+
+You need Apple's command line tools (`xcode-select --install`). There are no dependencies.
 
 ```sh
 git clone https://github.com/DaveenJay/scroll-flipper.git
@@ -66,19 +85,21 @@ ditto "build/Scroll Flipper.app" "/Applications/Scroll Flipper.app"
 open "/Applications/Scroll Flipper.app"
 ```
 
-The build script signs with your Developer ID certificate if you have one. Otherwise it uses an ad hoc signature, and macOS may ask for the permission again after each rebuild.
+`./build.sh` runs the tests first. They use simulated events in memory and don't scroll anything on your Mac. The script signs with your Developer ID certificate if you have one; otherwise it uses an ad hoc signature, and macOS may ask for the permission again after each rebuild.
 
-Maintainers make the release DMG with `./release.sh`, which needs a Developer ID Application certificate and a `notarytool` keychain profile; see the top of the script. The app icon and DMG background are drawn by `swift Art/make-art.swift`; run it again after changing the drawing. The first time `release.sh` runs, macOS asks to let your terminal control Finder, which lays out the DMG window.
+### Check the app
 
-## Limits
+The only entitlement should be `com.apple.security.app-sandbox`, and the download should match the `.sha256` file on the release page:
 
-- Only vertical scrolling is reversed.
-- Devices that scroll continuously, including Apple's Magic Mouse and some mice with smooth-scrolling drivers, are treated like a trackpad and not reversed.
+```sh
+codesign -d --entitlements - "/Applications/Scroll Flipper.app"
+shasum -a 256 ~/Downloads/Scroll-Flipper-*.dmg
+```
 
-## Uninstall
+### Make a release
 
-Turn off **Start at Login**, quit the app and delete it from Applications. Then remove it from System Settings → Privacy & Security → Accessibility.
+`./release.sh` builds a universal app, signs it with Developer ID and the hardened runtime, has Apple notarize it, and packages it as a DMG. It needs a Developer ID Application certificate and a `notarytool` keychain profile; see the top of the script. The first run asks to let your terminal control Finder, which lays out the DMG window.
 
-## Tests
+The app icon, the DMG background and the install picture above are drawn in code by `swift Art/make-art.swift`. Run it again after changing the drawing.
 
-`./build.sh` runs the tests before building. They use simulated events in memory and don't scroll anything on your Mac.
+</details>

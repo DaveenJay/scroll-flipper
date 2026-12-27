@@ -135,6 +135,52 @@ func drawBackground(_ c: CGContext) {
     NSGraphicsContext.restoreGraphicsState()
 }
 
+/// A picture of the DMG window for the README: title bar, background, both icons and labels.
+/// 680 × 512 pt, the window drawn at (40, 40) with a soft shadow around it.
+func drawInstallPreview(_ c: CGContext) {
+    let window = CGRect(x: 40, y: 40, width: 600, height: 428)
+    let shape = CGPath(roundedRect: window, cornerWidth: 12, cornerHeight: 12, transform: nil)
+    c.saveGState()
+    c.setShadow(offset: CGSize(width: 0, height: -10), blur: 30, color: rgb(0x000000, 0.3))
+    c.addPath(shape); c.setFillColor(rgb(0xFFFFFF)); c.fillPath()
+    c.restoreGState()
+    c.saveGState()
+    c.addPath(shape); c.clip()
+    // Content: the real background, then the icons where release.sh puts them.
+    c.saveGState()
+    c.translateBy(x: window.minX, y: window.minY)
+    drawBackground(c)
+    c.restoreGState()
+    let ns = NSGraphicsContext(cgContext: c, flipped: false)
+    NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = ns
+    let top = window.minY + 400   // top of the content area
+    let app = icon(256)
+    c.draw(app, in: CGRect(x: window.minX + 150 - 64, y: top - 190 - 64, width: 128, height: 128))
+    NSWorkspace.shared.icon(forFile: "/Applications")
+        .draw(in: CGRect(x: window.minX + 450 - 64, y: top - 190 - 64, width: 128, height: 128))
+    let style = NSMutableParagraphStyle(); style.alignment = .center
+    for (x, name) in [(150.0, "Scroll Flipper"), (450.0, "Applications")] {
+        NSAttributedString(string: name, attributes: [.font: NSFont.systemFont(ofSize: 13),
+            .foregroundColor: NSColor(white: 0.15, alpha: 1), .paragraphStyle: style])
+            .draw(in: CGRect(x: window.minX + x - 80, y: top - 190 - 64 - 24, width: 160, height: 18))
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    // Title bar.
+    let bar = CGRect(x: window.minX, y: window.maxY - 28, width: 600, height: 28)
+    c.setFillColor(rgb(0xECECEC)); c.fill(bar)
+    c.setFillColor(rgb(0xD6D6D6)); c.fill(CGRect(x: bar.minX, y: bar.minY, width: 600, height: 1))
+    for (i, color) in [0xFF5F57, 0xFEBC2E, 0x28C840].enumerated() {
+        c.setFillColor(rgb(UInt32(color)))
+        c.fillEllipse(in: CGRect(x: bar.minX + 20 + CGFloat(i) * 20, y: bar.maxY - 20, width: 12, height: 12))
+    }
+    NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = ns
+    NSAttributedString(string: "Scroll Flipper", attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold),
+        .foregroundColor: NSColor(white: 0.25, alpha: 1), .paragraphStyle: style])
+        .draw(in: CGRect(x: bar.minX, y: bar.maxY - 22, width: 600, height: 18))
+    NSGraphicsContext.restoreGraphicsState()
+    c.restoreGState()
+}
+
 func icon(_ px: Int) -> CGImage {
     render(width: px, height: px, scale: CGFloat(px) / 1024, drawIcon)
 }
@@ -148,6 +194,8 @@ if args.count > 2 && args[1] == "preview" {
     write([icon(256)], to: dir.appendingPathComponent("icon-256.png"), type: .png)
     write([icon(32)], to: dir.appendingPathComponent("icon-32.png"), type: .png)
     write([background(1)], to: dir.appendingPathComponent("dmg-background.png"), type: .png)
+    write([render(width: 1360, height: 1024, scale: 2, drawInstallPreview)],
+          to: dir.appendingPathComponent("install.png"), type: .png)
 } else {
     let set = root.appendingPathComponent("Assets.xcassets/AppIcon.appiconset")
     var entries: [String] = []
@@ -167,4 +215,6 @@ if args.count > 2 && args[1] == "preview" {
     // One TIFF with both resolutions, so Finder picks the sharp one on Retina screens.
     write([background(1), background(2)], to: root.appendingPathComponent("Art/dmg-background.tiff"),
           type: .tiff, dpi: [72, 144])
+    write([render(width: 1360, height: 1024, scale: 2, drawInstallPreview)],
+          to: root.appendingPathComponent("Art/install.png"), type: .png, dpi: [144])
 }
