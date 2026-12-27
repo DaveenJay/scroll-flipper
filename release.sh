@@ -67,10 +67,6 @@ RW=build/rw.dmg
 hdiutil create -quiet -volname "Scroll Flipper" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$RW"
 rm -rf "$STAGE"
 MOUNT=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')
-# The disk's own icon (desktop, sidebar): the app icon, flagged as a custom icon. No Finder needed.
-cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
-SetFile -c icnC "$MOUNT/.VolumeIcon.icns"
-SetFile -a C "$MOUNT"
 # Lays out the window to match Art/dmg-background.tiff. Finder may ask once for Automation access.
 if ! osascript <<APPLESCRIPT
 tell application "Finder"
@@ -89,6 +85,9 @@ tell application "Finder"
     set position of item "Applications" of container window to {450, 190}
     update without registering applications
     delay 1
+    -- Again: Finder may have restored a size it remembered for a disk with this name.
+    set bounds of container window to {200, 120, 800, 548}
+    delay 1
     close
   end tell
 end tell
@@ -96,6 +95,18 @@ APPLESCRIPT
 then
   echo "Warning: Finder didn't lay out the DMG window; the DMG works but has no background."
 fi
+# Finder saves the window size in .DS_Store; check it is the background's 600 x 428.
+SIZE=$(python3 -c '
+import plistlib, sys
+d = open(sys.argv[1], "rb").read(); i = d.find(b"bwspblob")
+n = int.from_bytes(d[i + 8:i + 12], "big")
+print(plistlib.loads(d[i + 12:i + 12 + n])["WindowBounds"].split("}, {")[1].rstrip("}"))
+' "$MOUNT/.DS_Store" 2>/dev/null || echo unknown)
+[ "$SIZE" = "600, 428" ] || echo "Warning: Finder saved the DMG window as $SIZE, not 600, 428. Eject any open Scroll Flipper disk and run again."
+# The disk's own icon (desktop, sidebar). After Finder, which deletes it while laying out the window.
+cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
+SetFile -c icnC "$MOUNT/.VolumeIcon.icns"
+SetFile -a C "$MOUNT"
 chflags hidden "$MOUNT/.background"
 sync
 hdiutil detach -quiet "$MOUNT"
