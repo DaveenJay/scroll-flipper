@@ -63,7 +63,10 @@ mkdir "$STAGE/.background"
 cp Art/dmg-background.tiff "$STAGE/.background/background.tiff"
 chmod -R go+rX "$STAGE"
 # A writable image first, so Finder can save the window layout, then compressed.
-RW=build/rw.dmg
+# Made outside the project: Finder's .DS_Store records this image's path, which would
+# otherwise put the maintainer's home folder (and user name) inside the public DMG.
+RWDIR=$(mktemp -d /tmp/scrollflipper.XXXXXX)
+RW="$RWDIR/Scroll Flipper.dmg"
 hdiutil create -quiet -volname "Scroll Flipper" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$RW"
 rm -rf "$STAGE"
 MOUNT=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')
@@ -111,7 +114,7 @@ chflags hidden "$MOUNT/.background"
 sync
 hdiutil detach -quiet "$MOUNT"
 hdiutil convert -quiet "$RW" -format UDZO -imagekey zlib-level=9 -ov -o "$DMG"
-rm "$RW"
+rm -rf "$RWDIR"
 codesign --force --timestamp --sign "$ID" "$DMG"
 codesign --verify --strict "$DMG"
 
